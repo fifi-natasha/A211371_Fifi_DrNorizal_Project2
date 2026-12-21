@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "83819553886",
+    "project_id": "fir-bantuku",
+    "storage_bucket": "fir-bantuku.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:83819553886:android:34c3992945b7762954c0cf",
+        "android_client_info": {
+          "package_name": "com.example.a211371_fifi_norizal_lab4"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZnePf_Z510MRNCxkYQuovY0gaV86OJYc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:83819553886:android:17ceac295699406854c0cf",
+        "android_client_info": {
+          "package_name": "com.example.a211371_fifi_norizal_project2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZnePf_Z510MRNCxkYQuovY0gaV86OJYc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
