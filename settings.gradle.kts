@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "A211371_FIFI_NORIZAL_PROJECT1"
+rootProject.name = "A211371_FIFI_NORIZAL_PROJECT2"
 include(":app")

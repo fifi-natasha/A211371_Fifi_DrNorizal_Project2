@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 
 @Composable
 fun BantuKuNavigation() {
@@ -89,22 +91,37 @@ fun BantuKuNavigation() {
                         launchSingleTop = true
                     }
                 },
+
                 onSaveClick = {
-                    val success = aidViewModel.saveApplication()
 
-                    if (success) {
-                        Log.d("BantuKu", "Application saved successfully")
+                    aidViewModel.saveApplication { success ->
 
-                        navController.navigate("my_applications") {
-                            popUpTo("home") {
-                                inclusive = false
+                        if (success) {
+
+                            Log.d(
+                                "BantuKu",
+                                "Application saved successfully to Room"
+                            )
+
+                            navController.navigate("my_applications") {
+
+                                popUpTo("home") {
+                                    inclusive = false
+                                }
+
+                                launchSingleTop = true
                             }
-                            launchSingleTop = true
+
+                        } else {
+
+                            Log.d(
+                                "BantuKu",
+                                "Application was not saved"
+                            )
                         }
-                    } else {
-                        Log.d("BantuKu", "Application was not saved")
                     }
                 }
+
             )
         }
 
@@ -143,11 +160,30 @@ fun BantuKuNavigation() {
         }
 
         // SCREEN 8: NEARBY AID CENTRES
-        composable("nearby_aid") {
+        composable("nearby_aid") { entry ->
+
+            val selectedLatitude by entry.savedStateHandle
+                .getStateFlow<Double?>(
+                    "selected_latitude",
+                    null
+                )
+                .collectAsState()
+
+            val selectedLongitude by entry.savedStateHandle
+                .getStateFlow<Double?>(
+                    "selected_longitude",
+                    null
+                )
+                .collectAsState()
+
             NearbyAidScreen(
+                selectedLatitude = selectedLatitude,
+                selectedLongitude = selectedLongitude,
+
                 onBackClick = {
                     navController.popBackStack()
                 },
+
                 onChooseLocationClick = {
                     navController.navigate("select_location")
                 }

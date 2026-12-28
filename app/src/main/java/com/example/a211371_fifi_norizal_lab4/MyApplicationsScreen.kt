@@ -8,6 +8,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -25,23 +27,33 @@ fun MyApplicationsScreen(
     onBackClick: () -> Unit,
     onNewApplicationClick: () -> Unit
 ) {
-    // Get saved applications from the ViewModel
-    val applications = aidViewModel.savedApplications.value
+
+    // Observe Room database
+    val applications by aidViewModel
+        .savedApplications
+        .collectAsState(initial = emptyList())
 
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MyAppsCream
     ) {
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(
+                    rememberScrollState()
+                )
                 .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+
+            verticalArrangement =
+                Arrangement.spacedBy(16.dp)
         ) {
 
             // Back button
-            TextButton(onClick = onBackClick) {
+            TextButton(
+                onClick = onBackClick
+            ) {
                 Text(
                     text = "← Back",
                     color = MyAppsTeal
@@ -62,7 +74,7 @@ fun MyApplicationsScreen(
                 color = MyAppsDarkText
             )
 
-            // Display total applications
+            // Total applications
             Text(
                 text = "Total Applications: ${applications.size}",
                 fontSize = 16.sp,
@@ -70,7 +82,7 @@ fun MyApplicationsScreen(
                 color = MyAppsTeal
             )
 
-            // Check whether the list is empty
+            // Empty list
             if (applications.isEmpty()) {
 
                 Card(
@@ -80,9 +92,11 @@ fun MyApplicationsScreen(
                         containerColor = Color.White
                     )
                 ) {
+
                     Column(
                         modifier = Modifier.padding(20.dp)
                     ) {
+
                         Text(
                             text = "No saved applications yet.",
                             fontSize = 17.sp,
@@ -90,7 +104,9 @@ fun MyApplicationsScreen(
                             color = MyAppsTeal
                         )
 
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(
+                            Modifier.height(8.dp)
+                        )
 
                         Text(
                             text = "Start a new application to see it here.",
@@ -102,8 +118,8 @@ fun MyApplicationsScreen(
 
             } else {
 
-                // Display every saved application
-                applications.forEachIndexed { index, application ->
+                // Display applications
+                applications.forEach { application ->
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -115,9 +131,11 @@ fun MyApplicationsScreen(
                             defaultElevation = 3.dp
                         )
                     ) {
+
                         Column(
                             modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            verticalArrangement =
+                                Arrangement.spacedBy(10.dp)
                         ) {
 
                             Text(
@@ -160,21 +178,28 @@ fun MyApplicationsScreen(
                             // Delete button
                             OutlinedButton(
                                 onClick = {
-                                    aidViewModel.deleteApplication(index)
+                                    aidViewModel
+                                        .deleteApplication(
+                                            application
+                                        )
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = Color(0xFFB56B5D)
-                                )
+                                colors =
+                                    ButtonDefaults.outlinedButtonColors(
+                                        contentColor =
+                                            Color(0xFFB56B5D)
+                                    )
                             ) {
-                                Text("Delete Application")
+                                Text(
+                                    "Delete Application"
+                                )
                             }
                         }
                     }
                 }
             }
 
-            // Create another application
+            // Add new application
             Button(
                 onClick = {
                     aidViewModel.startNewApplication()
@@ -188,6 +213,7 @@ fun MyApplicationsScreen(
                     containerColor = MyAppsTeal
                 )
             ) {
+
                 Text(
                     text = "+ Add New Application",
                     fontWeight = FontWeight.SemiBold
@@ -204,16 +230,19 @@ fun MyApplicationsScreen(
                     )
                     .padding(14.dp)
             ) {
+
                 Text(
                     text = "Important Note",
                     fontWeight = FontWeight.Bold,
                     color = MyAppsTeal
                 )
 
-                Spacer(Modifier.height(6.dp))
+                Spacer(
+                    Modifier.height(6.dp)
+                )
 
                 Text(
-                    text = "These applications are saved within this app session only. No application has been submitted to an aid provider.",
+                    text = "Applications are stored locally on this device. No application has been submitted to an aid provider.",
                     fontSize = 12.sp,
                     color = MyAppsDarkText
                 )

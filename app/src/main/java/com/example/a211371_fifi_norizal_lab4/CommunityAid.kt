@@ -5,5 +5,7 @@ data class CommunityAid(
     val name: String = "",
     val category: String = "",
     val location: String = "",
-    val description: String = ""
+    val description: String = "",
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )

@@ -9,6 +9,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,6 +31,8 @@ fun CommunityAidScreen(
     val repository = remember {
         CommunityAidRepository()
     }
+
+    val coroutineScope = rememberCoroutineScope()
 
     var aidList by remember {
         mutableStateOf<List<CommunityAid>>(emptyList())
@@ -70,11 +74,19 @@ fun CommunityAidScreen(
         mutableStateOf("")
     }
 
+    var newAidLatitude by remember {
+        mutableStateOf("")
+    }
+
+    var newAidLongitude by remember {
+        mutableStateOf("")
+    }
+
     var formError by remember {
         mutableStateOf("")
     }
 
-    // Load data from Firestore
+    // Load data from Firestore using Firebase SDK
     fun loadCommunityAid() {
         isLoading = true
         errorMessage = ""
@@ -89,6 +101,26 @@ fun CommunityAidScreen(
                 isLoading = false
             }
         )
+    }
+
+    // Load data from Firestore using Retrofit REST API
+    fun loadCommunityAidFromApi() {
+        isLoading = true
+        errorMessage = ""
+        successMessage = ""
+
+        coroutineScope.launch {
+            try {
+                val result = repository.getCommunityAidFromApi()
+                aidList = result
+                isLoading = false
+                successMessage = "Community aid loaded using REST API!"
+            } catch (exception: Exception) {
+                isLoading = false
+                errorMessage = exception.message
+                    ?: "Failed to load community aid using REST API"
+            }
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -195,6 +227,34 @@ fun CommunityAidScreen(
                         )
                     )
 
+                    OutlinedTextField(
+                        value = newAidLatitude,
+                        onValueChange = { newAidLatitude = it },
+                        label = { Text("Latitude") },
+                        placeholder = { Text("e.g. 3.1390") },
+                        singleLine = true,
+                        enabled = !isSubmitting,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = CommunityTeal,
+                            focusedLabelColor = CommunityTeal
+                        )
+                    )
+
+                    OutlinedTextField(
+                        value = newAidLongitude,
+                        onValueChange = { newAidLongitude = it },
+                        label = { Text("Longitude") },
+                        placeholder = { Text("e.g. 101.6869") },
+                        singleLine = true,
+                        enabled = !isSubmitting,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = CommunityTeal,
+                            focusedLabelColor = CommunityTeal
+                        )
+                    )
+
                     if (formError.isNotEmpty()) {
                         Text(
                             text = formError,
@@ -228,39 +288,55 @@ fun CommunityAidScreen(
                             newAidName.isBlank() ||
                             newAidCategory.isBlank() ||
                             newAidLocation.isBlank() ||
-                            newAidDescription.isBlank()
+                            newAidDescription.isBlank() ||
+                            newAidLatitude.isBlank() ||
+                            newAidLongitude.isBlank()
                         ) {
                             formError = "Please fill in all fields."
                         } else {
-                            formError = ""
-                            isSubmitting = true
+                            val latitude = newAidLatitude.toDoubleOrNull()
+                            val longitude = newAidLongitude.toDoubleOrNull()
 
-                            repository.addCommunityAid(
-                                name = newAidName.trim(),
-                                category = newAidCategory.trim(),
-                                location = newAidLocation.trim(),
-                                description = newAidDescription.trim(),
+                            if (latitude == null || longitude == null ||
+                                latitude !in -90.0..90.0 ||
+                                longitude !in -180.0..180.0
+                            ) {
+                                formError = "Please enter valid latitude and longitude."
+                            } else {
+                                formError = ""
+                                isSubmitting = true
 
-                                onSuccess = {
-                                    isSubmitting = false
-                                    showAddDialog = false
+                                repository.addCommunityAid(
+                                    name = newAidName.trim(),
+                                    category = newAidCategory.trim(),
+                                    location = newAidLocation.trim(),
+                                    description = newAidDescription.trim(),
+                                    latitude = latitude,
+                                    longitude = longitude,
 
-                                    newAidName = ""
-                                    newAidCategory = ""
-                                    newAidLocation = ""
-                                    newAidDescription = ""
+                                    onSuccess = {
+                                        isSubmitting = false
+                                        showAddDialog = false
 
-                                    successMessage =
-                                        "Community aid added successfully!"
+                                        newAidName = ""
+                                        newAidCategory = ""
+                                        newAidLocation = ""
+                                        newAidDescription = ""
+                                        newAidLatitude = ""
+                                        newAidLongitude = ""
 
-                                    loadCommunityAid()
-                                },
+                                        successMessage =
+                                            "Community aid added successfully!"
 
-                                onError = { error ->
-                                    isSubmitting = false
-                                    formError = error
-                                }
-                            )
+                                        loadCommunityAid()
+                                    },
+
+                                    onError = { error ->
+                                        isSubmitting = false
+                                        formError = error
+                                    }
+                                )
+                            }
                         }
                     },
                     enabled = !isSubmitting,
@@ -378,6 +454,24 @@ fun CommunityAidScreen(
                 fontWeight = FontWeight.Bold,
                 color = CommunityTeal
             )
+
+            Button(
+                onClick = {
+                    loadCommunityAidFromApi()
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF4267A9)
+                ),
+                contentPadding = PaddingValues(
+                    horizontal = 10.dp,
+                    vertical = 8.dp
+                )
+            ) {
+                Text(
+                    text = "REST API",
+                    fontSize = 12.sp
+                )
+            }
 
             Button(
                 onClick = {

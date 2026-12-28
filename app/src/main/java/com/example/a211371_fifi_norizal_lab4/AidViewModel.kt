@@ -1,47 +1,58 @@
 
 package com.example.a211371_fifi_norizal_lab4
 
+import android.app.Application
 import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
-class AidViewModel : ViewModel() {
+class AidViewModel(application: Application) :
+    AndroidViewModel(application) {
+
+    private val dao = AidDatabase
+        .getDatabase(application)
+        .aidApplicationDao()
 
     // Current application form
-    private val _application = mutableStateOf(AidApplication())
+    private val _application =
+        mutableStateOf(AidApplication())
 
-    val application: State<AidApplication> = _application
+    val application: State<AidApplication> =
+        _application
 
-    // List of saved applications
-    private val _savedApplications =
-        mutableStateOf<List<AidApplication>>(emptyList())
+    // Saved applications from Room
+    val savedApplications: Flow<List<AidApplication>> =
+        dao.getAllApplications()
 
-    val savedApplications: State<List<AidApplication>> =
-        _savedApplications
-
-    // Update applicant's name
+    // Update applicant name
     fun updateApplicantName(name: String) {
-        _application.value = _application.value.copy(
-            applicantName = name
-        )
+        _application.value =
+            _application.value.copy(
+                applicantName = name
+            )
     }
 
-    // Update selected aid programme
+    // Update selected programme
     fun updateSelectedProgramme(programme: String) {
-        _application.value = _application.value.copy(
-            selectedProgramme = programme
-        )
+        _application.value =
+            _application.value.copy(
+                selectedProgramme = programme
+            )
     }
 
-    // Update reason for applying
+    // Update reason
     fun updateReason(reason: String) {
-        _application.value = _application.value.copy(
-            reasonForApplying = reason
-        )
+        _application.value =
+            _application.value.copy(
+                reasonForApplying = reason
+            )
     }
 
-    // Start a new application
+    // Start new application
     fun startNewApplication(programme: String = "") {
         _application.value = AidApplication(
             selectedProgramme = programme
@@ -50,46 +61,84 @@ class AidViewModel : ViewModel() {
         Log.d("BantuKu", "New application started")
     }
 
-    // Save current application
-    fun saveApplication(): Boolean {
+    // Save application into Room
+    fun saveApplication(
+        onSaved: (Boolean) -> Unit
+    ) {
 
         val current = _application.value
 
-        // Check all required fields
         if (
             current.applicantName.isBlank() ||
             current.selectedProgramme.isBlank() ||
             current.reasonForApplying.isBlank()
         ) {
-            Log.d("BantuKu", "Application validation failed")
-            return false
-        }
-
-        // Add the application to the saved list
-        _savedApplications.value =
-            _savedApplications.value + current.copy(
-                applicantName = current.applicantName.trim(),
-                reasonForApplying = current.reasonForApplying.trim()
+            Log.d(
+                "BantuKu",
+                "Application validation failed"
             )
 
-        Log.d(
-            "BantuKu",
-            "Application saved. Total: ${_savedApplications.value.size}"
+            onSaved(false)
+            return
+        }
+
+        val newApplication = current.copy(
+            id = 0,
+            applicantName = current.applicantName.trim(),
+            reasonForApplying =
+                current.reasonForApplying.trim()
         )
 
-        return true
+        viewModelScope.launch {
+
+            try {
+
+                dao.insertApplication(newApplication)
+
+                Log.d(
+                    "BantuKu",
+                    "Application saved to Room"
+                )
+
+                onSaved(true)
+
+            } catch (e: Exception) {
+
+                Log.e(
+                    "BantuKu",
+                    "Failed to save application",
+                    e
+                )
+
+                onSaved(false)
+            }
+        }
     }
 
-    // Delete a saved application
-    fun deleteApplication(index: Int) {
-        if (index in _savedApplications.value.indices) {
+    // Delete application from Room
+    fun deleteApplication(
+        application: AidApplication
+    ) {
 
-            _savedApplications.value =
-                _savedApplications.value.filterIndexed { i, _ ->
-                    i != index
-                }
+        viewModelScope.launch {
 
-            Log.d("BantuKu", "Application deleted")
+            try {
+
+                dao.deleteApplication(application)
+
+                Log.d(
+                    "BantuKu",
+                    "Application deleted from Room"
+                )
+
+            } catch (e: Exception) {
+
+                Log.e(
+                    "BantuKu",
+                    "Failed to delete application",
+                    e
+                )
+            }
         }
     }
 }
