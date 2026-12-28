@@ -27,7 +27,7 @@ BantuKu supports SDG 1 by helping users discover community aid and assistance in
 This project improved my skills in Android application development, cloud database integration, location-based services and mobile application navigation.
 
 ## Video Demonstration
-[Insert Project 2 YouTube Unlisted Video Link]
+https://youtu.be/a_ENYzc_7us?is=EFpMweiIPN2NpT4l
 
 ## Developer
 FIFI NATASHA ZULHELMY  
